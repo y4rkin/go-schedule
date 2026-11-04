@@ -1,0 +1,138 @@
+package handler
+
+import (
+	"context"
+	_ "embed"
+	"html/template"
+	"net/http"
+	"os"
+	"sync"
+	"time"
+
+	"github.com/google/uuid"
+	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
+	"golang.org/x/crypto/bcrypt"
+)
+
+// Course represents an individual class in a student's schedule
+type Course struct {
+	ID        string `bson:"id" json:"id"`
+	Name      string `bson:"name" json:"name"`
+	Day       string `bson:"day" json:"day"`               // e.g. "Mon", "Tue"
+	StartHour string `bson:"start_hour" json:"start_hour"` // e.g. "10:40"
+	EndHour   string `bson:"end_hour" json:"end_hour"`     // e.g. "12:40"
+}
+
+// User maps directly to a document in your "users" collection
+type User struct {
+	Username     string   `bson:"_id"` // uses username as unique MongoDB _id
+	PasswordHash string   `bson:"password_hash"`
+	Schedule     []Course `bson:"schedule"` // embedded courses array
+}
+
+//go:embed template.html
+var htmlContent string
+var tmpl = template.Must(template.New("index").Parse(htmlContent))
+
+var (
+	mongoClient *mongo.Client
+	clientOnce  sync.Once
+)
+
+func getCollection() *mongo.Collection {
+	clientOnce.Do(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		uri := os.Getenv("MONGODB_URI")
+		client, err := mongo.Connect(ctx, options.Client().ApplyURI(uri))
+		if err != nil {
+			panic(err)
+		}
+		mongoClient = client
+	})
+	return mongoClient.Database("ceng495").Collection("users")
+}
+
+func Handler(w http.ResponseWriter, r *http.Request) {
+	col := getCollection()
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	// 1. Read logged-in state from a secure session cookie
+	var currentUser *User
+	var loginError string
+
+	if cookie, err := r.Cookie("session_user"); err == nil && cookie.Value != "" {
+		_ = col.FindOne(ctx, bson.M{"_id": cookie.Value}).Decode(&currentUser)
+	}
+
+	// 2. Handle Form Submissions (POST)
+	if r.Method == http.MethodPost {
+		action := r.FormValue("action")
+
+		switch action {
+		case "login_register":
+			username := r.FormValue("username")
+			password := r.FormValue("password")
+
+			var existing User
+			err := col.FindOne(ctx, bson.M{"_id": username}).Decode(&existing)
+
+			if err == mongo.ErrNoDocuments {
+				// Register new user
+				hash, _ := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+				newUser := User{
+					Username:     username,
+					PasswordHash: string(hash),
+					Schedule:     []Course{},
+				}
+				col.InsertOne(ctx, newUser)
+				http.SetCookie(w, &http.Cookie{Name: "session_user", Value: username, Path: "/"})
+				http.Redirect(w, r, "/", http.StatusSeeOther)
+				return
+			} else if err == nil {
+				// Verify password
+				if bcrypt.CompareHashAndPassword([]byte(existing.PasswordHash), []byte(password)) == nil {
+					http.SetCookie(w, &http.Cookie{Name: "session_user", Value: username, Path: "/"})
+					http.Redirect(w, r, "/", http.StatusSeeOther)
+					return
+				}
+				// Password incorrect
+				loginError = "Incorrect password"
+				currentUser = nil
+			}
+
+		case "add_class":
+			if currentUser != nil {
+				newCourse := Course{
+					ID:        uuid.New().String(),
+					Name:      r.FormValue("name"),
+					Day:       r.FormValue("day"),
+					StartHour: r.FormValue("from"),
+					EndHour:   r.FormValue("to"),
+				}
+				col.UpdateOne(ctx, bson.M{"_id": currentUser.Username}, bson.M{"$push": bson.M{"schedule": newCourse}})
+				http.Redirect(w, r, "/", http.StatusSeeOther)
+				return
+			}
+
+		case "remove_class":
+			if currentUser != nil {
+				courseID := r.FormValue("course_id")
+				col.UpdateOne(ctx, bson.M{"_id": currentUser.Username}, bson.M{"$pull": bson.M{"schedule": bson.M{"id": courseID}}})
+				http.Redirect(w, r, "/", http.StatusSeeOther)
+				return
+			}
+		}
+	}
+
+	// 3. Render HTML
+	tmpl.Execute(w, map[string]interface{}{
+		"User":       currentUser,
+		"LoginError": loginError,
+		"Hours":      []string{"8:40", "9:40", "10:40", "11:40", "12:40", "13:40", "14:40", "15:40", "16:40"},
+		"Days":       []string{"Mon", "Tue", "Wed", "Thu", "Fri"},
+	})
+}
