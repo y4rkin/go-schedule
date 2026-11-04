@@ -1,31 +1,91 @@
-<!-- Register / Login Form -->
-<form method="POST" action="/">
-  <input type="hidden" name="action" value="login_register">
-  <label>Username: <input type="text" name="username" required></label>
-  <label>Password: <input type="password" name="password" required></label>
-  <button type="submit">{{if .User}}Switch User{{else}}Login / Register{{end}}</button>
-</form>
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { font-family: sans-serif; display: flex; gap: 20px; padding: 20px; }
+  .grid-container { border: 2px solid black; border-radius: 15px; padding: 15px; background: #f9f9f9; }
+  table { border-collapse: collapse; text-align: center; background: white; }
+  th, td { border: 1px solid black; width: 90px; height: 40px; padding: 2px; }
+  .sidebar { display: flex; flex-direction: column; gap: 20px; width: 200px; }
+  .panel { border: 2px solid black; border-radius: 15px; padding: 15px; background: white; }
+  .course-box { background: lightgreen; border: 1px dashed green; font-size: 14px; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
+  .delete-btn { color: red; border: none; background: white; cursor: pointer; font-size: 10px; position: absolute; top: 2px; right: 2px; }
+  .input-row { margin-bottom: 10px; font-size: 14px; }
+  .input-row input, .input-row select { width: 100%; box-sizing: border-box; }
+</style>
+</head>
+<body>
 
-{{if .LoginError}}<p style="color:red;">{{.LoginError}}</p>{{end}}
+<!-- Schedule Grid (Left) -->
+<div class="grid-container">
+  <table>
+    <tr>
+      <th></th>
+      {{range .Days}}<th>{{.}}</th>{{end}}
+    </tr>
+    {{$user := .User}}
+    {{range $hour := .Hours}}
+    <tr>
+      <td>{{$hour}}</td>
+      {{range $day := $.Days}}
+      <td>
+        {{if $user}}
+          {{range $course := $user.Schedule}}
+            {{if and (eq $course.Day $day) (eq $course.StartHour $hour)}}
+              <div class="course-box">
+                {{$course.Name}}
+                <form method="POST" action="/" style="display:inline; margin:0;">
+                  <input type="hidden" name="action" value="remove_class">
+                  <input type="hidden" name="course_id" value="{{$course.ID}}">
+                  <button type="submit" class="delete-btn">[x]</button>
+                </form>
+              </div>
+            {{end}}
+          {{end}}
+        {{end}}
+      </td>
+      {{end}}
+    </tr>
+    {{end}}
+  </table>
+</div>
 
-<!-- Add Class Form -->
-{{if .User}}
-<form method="POST" action="/">
-  <input type="hidden" name="action" value="add_class">
-  <input type="text" name="name" placeholder="CENG495" required>
-  <select name="day">
-    <option value="Mon">Mon</option><option value="Tue">Tue</option>
-    <option value="Wed">Wed</option><option value="Thu">Thu</option><option value="Fri">Fri</option>
-  </select>
-  <input type="text" name="from" placeholder="10:40" required>
-  <input type="text" name="to" placeholder="12:40" required>
-  <button type="submit">Add Class</button>
-</form>
-{{end}}
+<!-- Forms (Right) -->
+<div class="sidebar">
+  
+  <!-- Login Panel -->
+  <div class="panel">
+    <form method="POST" action="/">
+      <input type="hidden" name="action" value="login_register">
+      <div class="input-row">Username:<br><input type="text" name="username" required></div>
+      <div class="input-row">Password:<br><input type="password" name="password" required></div>
+      <button type="submit" style="width: 100%; padding: 5px; {{if .User}}background: lightgreen;{{end}}">
+        {{if .User}}Logged in{{else}}Login / Register{{end}}
+      </button>
+    </form>
+    {{if .LoginError}}<p style="color:red; font-size:12px;">{{.LoginError}}</p>{{end}}
+  </div>
 
-<!-- Remove Course Button (inside each rendered class slot) -->
-<form method="POST" action="/" style="display:inline;">
-  <input type="hidden" name="action" value="remove_class">
-  <input type="hidden" name="course_id" value="{{.ID}}">
-  <button type="submit" style="color:red; border:none; background:none; cursor:pointer;">[x]</button>
-</form>
+  <!-- Add Class Panel -->
+  {{if .User}}
+  <div class="panel">
+    <form method="POST" action="/">
+      <input type="hidden" name="action" value="add_class">
+      <div class="input-row">Name: <input type="text" name="name" placeholder="CENG495" required></div>
+      <div class="input-row">Day: 
+        <select name="day">
+          <option value="Mon">Mon</option><option value="Tue">Tue</option>
+          <option value="Wed">Wed</option><option value="Thu">Thu</option><option value="Fri">Fri</option>
+        </select>
+      </div>
+      <div class="input-row">From: <input type="text" name="from" placeholder="13:40" required></div>
+      <div class="input-row">To: <input type="text" name="to" placeholder="15:30" required></div>
+      <button type="submit" style="width: 100%; padding: 5px; background: khaki;">Add Class</button>
+    </form>
+  </div>
+  {{end}}
+
+</div>
+
+</body>
+</html>
