@@ -102,6 +102,9 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 				// Password incorrect
 				loginError = "Incorrect password"
 				currentUser = nil
+			} else {
+				loginError = "DB Error: " + err.Error()
+				currentUser = nil
 			}
 
 		case "add_class":
