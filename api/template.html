@@ -26,6 +26,12 @@
       display: flex; flex-direction: column; justify-content: center; align-items: center; 
       position: relative; 
       z-index: 10; /* to ensure the course paints over the empty background grid */
+    
+      padding: 5px;
+      box-sizing: border-box; /* ensures padding doesn't increase the 100px width */
+      text-align: center;
+      word-wrap: break-word;  /* forces long names like to wrap */
+      overflow: hidden;       /* hides any text that still manages to spill out */
   }
 </style>
 </head>
