@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <title>Go, Schedule!</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <style>
   body { font-family: sans-serif; display: flex; gap: 20px; padding: 20px; }
   .sidebar { display: flex; flex-direction: column; gap: 20px; width: 200px; }
@@ -68,7 +70,9 @@
         <form method="POST" action="/" style="display:inline; margin:0;">
           <input type="hidden" name="action" value="remove_class">
           <input type="hidden" name="course_id" value="{{$course.ID}}">
-          <button type="submit" class="delete-btn" title="Remove class">🗑️</button>
+          <button type="submit" class="delete-btn" title="Remove class">
+            <span class="material-icons" style="font-size: 18px;">delete</span>
+          </button>
         </form>
       </div>
     {{end}}
