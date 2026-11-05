@@ -6,10 +6,10 @@ import (
 	"html/template"
 	"net/http"
 	"os"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
-	"strings"
-	"strconv"
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/bson"
@@ -28,9 +28,9 @@ type Course struct {
 }
 
 type User struct {
-	Username     string   `bson:"_id"` // uses username as MongoDB _id because it's unique and not null (so primary key)
-	PasswordHash string   `bson:"password_hash"`
-	Schedule     []Course `bson:"schedule"` // embedded courses array (so that we don't need another collection for courses)
+	Username string   `bson:"_id"` // uses username as MongoDB _id because it's unique and not null (so primary key)
+	PasswordHash string  `bson:"password_hash"`
+	Schedule []Course `bson:"schedule"` // embedded courses array (so that we don't need another collection for courses)
 }
 
 //go:embed template.html
@@ -41,6 +41,12 @@ var (
 	mongoClient *mongo.Client
 	clientOnce  sync.Once
 )
+
+extractHour := func(timeStr string) int {
+		i := strings.IndexByte(timeStr, ':')
+		h, _ := strconv.Atoi(timeStr[:i])
+		return h
+}
 
 func getCollection() *mongo.Collection {
 	clientOnce.Do(func() {
@@ -121,8 +127,8 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 				from := r.FormValue("from")
 				to := r.FormValue("to")
 
-				startHour, _ := strconv.Atoi(strings.Split(from, ":")[0])
-				endHour, _ := strconv.Atoi(strings.Split(to, ":")[0])
+				startHour := extractHour(from)
+				endHour := extractHour(to)
 
 				if endHour > startHour {
 					newCourse := Course{
@@ -162,19 +168,22 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		"Days": []string{"Mon", "Tue", "Wed", "Thu", "Fri"},
 		
 		"GetCol": func(day string) int {
-			cols := map[string]int{"Mon": 2, "Tue": 3, "Wed": 4, "Thu": 5, "Fri": 6}
-			return cols[day]
+			switch day {
+				case "Mon": return 2
+				case "Tue": return 3
+				case "Wed": return 4
+				case "Thu": return 5
+				case "Fri": return 6
+			}
+			return 1
 		},
 		
 		"GetRow": func(hour string) int {
-			h, _ := strconv.Atoi(strings.Split(hour, ":")[0])
-			return h - 6 
+			return extractHour(hour) - 6 
 		},
 
 		"GetSpan": func(start, end string) int {
-			s, _ := strconv.Atoi(strings.Split(start, ":")[0])
-			e, _ := strconv.Atoi(strings.Split(end, ":")[0])
-			return e - s
+			return extractHour(end) - extractHour(start)
 		},
 	})
 }
