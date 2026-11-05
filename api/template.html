@@ -3,15 +3,30 @@
 <head>
 <style>
   body { font-family: sans-serif; display: flex; gap: 20px; padding: 20px; }
-  .grid-container { border: 2px solid black; border-radius: 15px; padding: 15px; background: #f9f9f9; }
-  table { border-collapse: collapse; text-align: center; background: white; }
-  th, td { border: 1px solid black; width: 90px; height: 40px; padding: 2px; }
   .sidebar { display: flex; flex-direction: column; gap: 20px; width: 200px; }
   .panel { border: 2px solid black; border-radius: 15px; padding: 15px; background: white; }
-  .course-box { background: lightgreen; border: 1px dashed green; font-size: 14px; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
   .delete-btn { color: red; border: none; background: white; cursor: pointer; font-size: 10px; position: absolute; top: 2px; right: 2px; }
   .input-row { margin-bottom: 10px; font-size: 14px; }
   .input-row input, .input-row select { width: 100%; box-sizing: border-box; }
+  .schedule-grid { 
+      display: grid; 
+      /* 1 column for hours (70px), 5 columns for days (100px) */
+      grid-template-columns: 70px repeat(5, 100px); 
+      /* 1 row for days (40px), 9 rows for hours (50px) */
+      grid-template-rows: 40px repeat(9, 50px); 
+      gap: 2px; /*for automatically drawing the borders between cells */
+      background: black; 
+      border: 2px solid black; 
+  }
+  .grid-cell { background: white; display: flex; justify-content: center; align-items: center; }
+  .header-cell { background: #f0f0f0; font-weight: bold; }
+  .course-box { 
+      background: lightgreen; 
+      border: 2px solid green; 
+      display: flex; flex-direction: column; justify-content: center; align-items: center; 
+      position: relative; 
+      z-index: 10; /* to ensure the course paints over the empty background grid */
+  }
 </style>
 </head>
 <body>
@@ -20,37 +35,37 @@
 <h1>Go, Schedule!</h1>
 
 <!-- Schedule Grid (Center) -->
-<div class="grid-container">
-  <table>
-    <tr>
-      <th></th>
-      {{range .Days}}<th>{{.}}</th>{{end}}
-    </tr>
-    {{$user := .User}}
-    {{range $hour := .StartHours}}
-    <tr>
-      <td>{{$hour}}</td>
-      {{range $day := $.Days}}
-      <td>
-        {{if $user}}
-          {{range $course := $user.Schedule}}
-            {{if and (eq $course.Day $day) (eq $course.StartHour $hour)}}
-              <div class="course-box">
-                {{$course.Name}}
-                <form method="POST" action="/" style="display:inline; margin:0;">
-                  <input type="hidden" name="action" value="remove_class">
-                  <input type="hidden" name="course_id" value="{{$course.ID}}">
-                  <button type="submit" class="delete-btn">[x]</button>
-                </form>
-              </div>
-            {{end}}
-          {{end}}
-        {{end}}
-      </td>
-      {{end}}
-    </tr>
+<div class="schedule-grid">
+  <!-- top left corner -->
+  <div class="grid-cell header-cell" style="grid-column: 1; grid-row: 1;"></div>
+
+  {{range $day := .Days}}
+    <div class="grid-cell header-cell" style="grid-column: {{call $.GetCol $day}}; grid-row: 1;">{{$day}}</div>
+  {{end}}
+
+  {{range $hour := .StartHours}}
+    <div class="grid-cell header-cell" style="grid-column: 1; grid-row: {{call $.GetRow $hour}};">{{$hour}}</div>
+    
+    {{range $day := $.Days}}
+      <div class="grid-cell" style="grid-column: {{call $.GetCol $day}}; grid-row: {{call $.GetRow $hour}};"></div>
     {{end}}
-  </table>
+  {{end}}
+  <!-- courses -->
+  {{if .User}}
+    {{range $course := .User.Schedule}}
+      <div class="course-box" style="
+        grid-column: {{call $.GetCol $course.Day}}; 
+        grid-row: {{call $.GetRow $course.StartHour}} / span {{call $.GetSpan $course.StartHour $course.EndHour}};
+      ">
+        {{$course.Name}}
+        <form method="POST" action="/" style="display:inline; margin:0;">
+          <input type="hidden" name="action" value="remove_class">
+          <input type="hidden" name="course_id" value="{{$course.ID}}">
+          <button type="submit" class="delete-btn">[x]</button>
+        </form>
+      </div>
+    {{end}}
+  {{end}}
 </div>
 
 <!-- Forms (Right) -->
