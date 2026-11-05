@@ -20,16 +20,16 @@ import (
 type Course struct {
 	ID        string `bson:"id" json:"id"`
 	Name      string `bson:"name" json:"name"`
-	Day       string `bson:"day" json:"day"`               // e.g. "Mon", "Tue"
-	StartHour string `bson:"start_hour" json:"start_hour"` // e.g. "10:40"
-	EndHour   string `bson:"end_hour" json:"end_hour"`     // e.g. "12:40"
+	Day       string `bson:"day" json:"day"`               // options: "Mon", "Tue", "Wed", "Thu", "Fri"
+	StartHour string `bson:"start_hour" json:"start_hour"` // ex: "10:40"
+	EndHour   string `bson:"end_hour" json:"end_hour"`     // ex: "12:40"
 }
 
 // User maps directly to a document in your "users" collection
 type User struct {
-	Username     string   `bson:"_id"` // uses username as unique MongoDB _id
+	Username     string   `bson:"_id"` // uses username as unique MongoDB _id because it's unique and not null (i.e., primary key)
 	PasswordHash string   `bson:"password_hash"`
-	Schedule     []Course `bson:"schedule"` // embedded courses array
+	Schedule     []Course `bson:"schedule"` // embedded courses array (so that we don't need another collection for courses)
 }
 
 //go:embed template.html
@@ -43,9 +43,9 @@ var (
 
 func getCollection() *mongo.Collection {
 	clientOnce.Do(func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second) // I chose 10 seconds time out here
 		defer cancel()
-		uri := os.Getenv("MONGODB_URI")
+		uri := os.Getenv("MONGODB_URI") // I set it in Vercel (as environment variable)
 		client, err := mongo.Connect(ctx, options.Client().ApplyURI(uri))
 		if err != nil {
 			panic(err)

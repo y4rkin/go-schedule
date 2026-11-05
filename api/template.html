@@ -16,9 +16,10 @@
 </head>
 <body>
 
+<!-- Title (Left) -->
 <h1>Go, Schedule!</h1>
 
-<!-- Schedule Grid (Left) -->
+<!-- Schedule Grid (Center) -->
 <div class="grid-container">
   <table>
     <tr>
@@ -74,10 +75,13 @@
     <form method="POST" action="/">
       <input type="hidden" name="action" value="add_class">
       <div class="input-row">Name: <input type="text" name="name" placeholder="CENG495" required></div>
-      <div class="input-row">Day: 
+      <div class="input-row">Day:
         <select name="day">
-          <option value="Mon">Mon</option><option value="Tue">Tue</option>
-          <option value="Wed">Wed</option><option value="Thu">Thu</option><option value="Fri">Fri</option>
+          <option value="Mon">Mon</option>
+          <option value="Tue">Tue</option>
+          <option value="Wed">Wed</option>
+          <option value="Thu">Thu</option>
+          <option value="Fri">Fri</option>
         </select>
       </div>
       <div class="input-row">From: <input type="text" name="from" placeholder="13:40" required></div>
