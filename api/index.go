@@ -18,18 +18,17 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// Course represents an individual class in a student's schedule
 type Course struct {
-	ID        string `bson:"id" json:"id"`
-	Name      string `bson:"name" json:"name"`
-	Day       string `bson:"day" json:"day"`               // options: "Mon", "Tue", "Wed", "Thu", "Fri"
+	ID string `bson:"id" json:"id"`
+	Name string `bson:"name" json:"name"`
+	Day string `bson:"day" json:"day"` // options: "Mon", "Tue", "Wed", "Thu", "Fri"
 	StartHour string `bson:"start_hour" json:"start_hour"` // ex: "10:40"
-	EndHour   string `bson:"end_hour" json:"end_hour"`     // ex: "12:40"
+	EndHour string `bson:"end_hour" json:"end_hour"` // ex: "12:40"
+	Color string `bson:"color" json:"color"`
 }
 
-// User maps directly to a document in your "users" collection
 type User struct {
-	Username     string   `bson:"_id"` // uses username as unique MongoDB _id because it's unique and not null (i.e., primary key)
+	Username     string   `bson:"_id"` // uses username as MongoDB _id because it's unique and not null (so primary key)
 	PasswordHash string   `bson:"password_hash"`
 	Schedule     []Course `bson:"schedule"` // embedded courses array (so that we don't need another collection for courses)
 }
@@ -119,11 +118,12 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 
 				if endHour > startHour {
 					newCourse := Course{
-						ID:        uuid.New().String(),
-						Name:      r.FormValue("name"),
-						Day:       r.FormValue("day"),
+						ID: uuid.New().String(),
+						Name: r.FormValue("name"),
+						Day: r.FormValue("day"),
 						StartHour: from,
-						EndHour:   to,
+						EndHour: to,
+						Color: r.FormValue("color"),
 					}
 					col.UpdateOne(ctx, bson.M{"_id": currentUser.Username}, bson.M{"$push": bson.M{"schedule": newCourse}})
 				}
@@ -146,25 +146,22 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	
 	tmpl.Execute(w, map[string]interface{}{
-		"User":       currentUser,
+		"User": currentUser,
 		"LoginError": loginError,
 		"StartHours": []string{"8:40", "9:40", "10:40", "11:40", "12:40", "13:40", "14:40", "15:40", "16:40"},
-		"EndHours":   []string{"9:30", "10:30", "11:30", "12:30", "13:30", "14:30", "15:30", "16:30", "17:30"},
-		"Days":       []string{"Mon", "Tue", "Wed", "Thu", "Fri"},
+		"EndHours": []string{"9:30", "10:30", "11:30", "12:30", "13:30", "14:30", "15:30", "16:30", "17:30"},
+		"Days": []string{"Mon", "Tue", "Wed", "Thu", "Fri"},
 		
-		// X-Coordinate: Maps "Mon" to column 2, "Tue" to column 3...
 		"GetCol": func(day string) int {
 			cols := map[string]int{"Mon": 2, "Tue": 3, "Wed": 4, "Thu": 5, "Fri": 6}
 			return cols[day]
 		},
 		
-		// Y-Coordinate: Row 1 is headers. 8:40 is Row 2 (8-6=2). 9:40 is Row 3 (9-6=3).
 		"GetRow": func(hour string) int {
 			h, _ := strconv.Atoi(strings.Split(hour, ":")[0])
 			return h - 6 
 		},
-		
-		// Height: If class is 9:40 to 12:30, it spans 3 rows (12 - 9 = 3).
+
 		"GetSpan": func(start, end string) int {
 			s, _ := strconv.Atoi(strings.Split(start, ":")[0])
 			e, _ := strconv.Atoi(strings.Split(end, ":")[0])
