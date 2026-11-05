@@ -92,7 +92,7 @@
       <input type="hidden" name="action" value="login_register">
       <div class="input-row">Username:<br><input type="text" name="username" required></div>
       <div class="input-row">Password:<br><input type="password" name="password" required></div>
-      <button type="submit" style="width: 100%; padding: 5px; cursor: pointer; border-radius: 4px; {{if .User}}background: #d4edda; border: 1px solid green;{{else}}background: #f8f9fa; border: 1px solid #ccc;{{end}}">
+      <button type="submit" style="width: 100%; padding: 5px; cursor: pointer; border-radius: 4px; {{if .User}}background: #d4edda; border: 1px solid green;{{else}}background: #f8f9fa; border: 1px solid #c70000;{{end}}">
         {{if .User}}Logged in{{else}}Login / Register{{end}}
       </button>
     </form>
@@ -161,7 +161,7 @@
         </select>
       </div>
       
-      <button type="submit" style="width: 100%; padding: 5px; background: rgb(255, 222, 112); cursor: pointer; border: 1px solid rgb(255, 230, 0); border-radius: 4px;">Add Class</button>
+      <button type="submit" style="width: 100%; padding: 5px; background: rgb(255, 222, 112); cursor: pointer; border: 1px solid rgb(131, 118, 0); border-radius: 4px;">Add Class</button>
     </form>
   </div>
   {{end}}
