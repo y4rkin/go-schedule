@@ -13,11 +13,19 @@
       display: grid; 
       grid-template-columns: 70px repeat(5, 100px); /* 1 column for hours (70px), 5 columns for days (100px) */
       grid-template-rows: 40px repeat(9, 50px); /* 1 row for days (40px), 9 rows for hours (50px) */
-      gap: 1px;
-      background: #ccc;
-      border: 1px solid #ccc;
+      gap: 1px; /*for automatically drawing the borders between cells */
+      background: black; 
+      border: 2px solid black; 
   }
 
+  .schedule-grid { 
+    display: grid; 
+    grid-template-columns: 70px repeat(5, 100px); 
+    grid-template-rows: 40px repeat(9, 50px); 
+    gap: 2px;               /* 1. Thin down internal cell borders from 2px to 1px */
+    background: #ccc;       /* 2. Soften internal line color from black to light gray */
+    border: 2px solid #ccc; /* 3. Thin down outer border from 2px black to 1px light gray */
+}
   .grid-cell { background: white; display: flex; justify-content: center; align-items: center; }
   .header-cell { background: #f0f0f0; font-weight: bold; }
   .course-box { 
