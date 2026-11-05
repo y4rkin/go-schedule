@@ -80,8 +80,8 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 			var existing User
 			err := col.FindOne(ctx, bson.M{"_id": username}).Decode(&existing)
 
-			if err == mongo.ErrNoDocuments {
-				// Register new user
+			if err == mongo.ErrNoDocuments { // if user does not exist
+				// register new user
 				hash, _ := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 				newUser := User{
 					Username:     username,
@@ -92,8 +92,8 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 				http.SetCookie(w, &http.Cookie{Name: "session_user", Value: username, Path: "/"})
 				http.Redirect(w, r, "/", http.StatusSeeOther)
 				return
-			} else if err == nil {
-				// Verify password
+			} else if err == nil { // if user exists
+				// verify password
 				if bcrypt.CompareHashAndPassword([]byte(existing.PasswordHash), []byte(password)) == nil {
 					http.SetCookie(w, &http.Cookie{Name: "session_user", Value: username, Path: "/"})
 					http.Redirect(w, r, "/", http.StatusSeeOther)
@@ -135,9 +135,9 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	
 	tmpl.Execute(w, map[string]interface{}{
-		"User":       currentUser,
+		"User": currentUser,
 		"LoginError": loginError,
-		"Hours":      []string{"8:40", "9:40", "10:40", "11:40", "12:40", "13:40", "14:40", "15:40", "16:40"},
-		"Days":       []string{"Mon", "Tue", "Wed", "Thu", "Fri"},
+		"StartHours": []string{"8:40", "9:40", "10:40", "11:40", "12:40", "13:40", "14:40", "15:40", "16:40"},
+		"Days": []string{"Mon", "Tue", "Wed", "Thu", "Fri"},
 	})
 }

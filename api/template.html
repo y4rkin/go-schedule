@@ -27,7 +27,7 @@
       {{range .Days}}<th>{{.}}</th>{{end}}
     </tr>
     {{$user := .User}}
-    {{range $hour := .Hours}}
+    {{range $hour := .StartHours}}
     <tr>
       <td>{{$hour}}</td>
       {{range $day := $.Days}}
