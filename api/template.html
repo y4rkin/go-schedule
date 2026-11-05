@@ -11,23 +11,19 @@
   .input-row input, .input-row select { width: 100%; box-sizing: border-box; }
   .schedule-grid { 
       display: grid; 
-      /* 1 column for hours (70px), 5 columns for days (100px) */
-      grid-template-columns: 70px repeat(5, 100px); 
-      /* 1 row for days (40px), 9 rows for hours (50px) */
-      grid-template-rows: 40px repeat(9, 50px); 
+      grid-template-columns: 70px repeat(5, 100px); /* 1 column for hours (70px), 5 columns for days (100px) */
+      grid-template-rows: 40px repeat(9, 50px); /* 1 row for days (40px), 9 rows for hours (50px) */
       gap: 2px; /*for automatically drawing the borders between cells */
       background: black; 
       border: 2px solid black; 
   }
   .grid-cell { background: white; display: flex; justify-content: center; align-items: center; }
-  .header-cell { background: #f0f0f0; font-weight: bold; }
+  .header-cell { background: white; font-weight: bold; }
   .course-box { 
-      background: lightgreen; 
       border: 1px solid rgba(0,0,0,0.3);
       display: flex; flex-direction: column; justify-content: center; align-items: center; 
       position: relative; 
       z-index: 10; /* to ensure the course paints over the empty background grid */
-    
       padding: 5px;
       box-sizing: border-box; /* ensures padding doesn't increase the 100px width */
       text-align: center;
