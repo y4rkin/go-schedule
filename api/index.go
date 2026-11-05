@@ -137,7 +137,8 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	tmpl.Execute(w, map[string]interface{}{
 		"User": currentUser,
 		"LoginError": loginError,
-		"StartHours": []string{"8:40", "9:40", "10:40", "11:40", "12:40", "13:40", "14:40", "15:40", "16:40"},
 		"Days": []string{"Mon", "Tue", "Wed", "Thu", "Fri"},
+		"StartHours": []string{"8:40", "9:40", "10:40", "11:40", "12:40", "13:40", "14:40", "15:40", "16:40"},
+		"EndHours":   []string{"9:30", "10:30", "11:30", "12:30", "13:30", "14:30", "15:30", "16:30", "17:30"},
 	})
 }
