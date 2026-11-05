@@ -8,6 +8,8 @@ import (
 	"os"
 	"sync"
 	"time"
+	"strings"
+	"strconv"
 
 	"github.com/google/uuid"
 	"go.mongodb.org/mongo-driver/bson"
@@ -109,14 +111,23 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 
 		case "add_class":
 			if currentUser != nil {
-				newCourse := Course{
-					ID:        uuid.New().String(),
-					Name:      r.FormValue("name"),
-					Day:       r.FormValue("day"),
-					StartHour: r.FormValue("from"),
-					EndHour:   r.FormValue("to"),
+				from := r.FormValue("from")
+				to := r.FormValue("to")
+
+				startHour, _ := strconv.Atoi(strings.Split(from, ":")[0])
+				endHour, _ := strconv.Atoi(strings.Split(to, ":")[0])
+
+				if endHour > startHour {
+					newCourse := Course{
+						ID:        uuid.New().String(),
+						Name:      r.FormValue("name"),
+						Day:       r.FormValue("day"),
+						StartHour: from,
+						EndHour:   to,
+					}
+					col.UpdateOne(ctx, bson.M{"_id": currentUser.Username}, bson.M{"$push": bson.M{"schedule": newCourse}})
 				}
-				col.UpdateOne(ctx, bson.M{"_id": currentUser.Username}, bson.M{"$push": bson.M{"schedule": newCourse}})
+				
 				http.Redirect(w, r, "/", http.StatusSeeOther)
 				return
 			}
@@ -131,7 +142,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// render html
+	// 3. Render HTML
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	
 	tmpl.Execute(w, map[string]interface{}{
