@@ -146,10 +146,29 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	
 	tmpl.Execute(w, map[string]interface{}{
-		"User": currentUser,
+		"User":       currentUser,
 		"LoginError": loginError,
-		"Days": []string{"Mon", "Tue", "Wed", "Thu", "Fri"},
 		"StartHours": []string{"8:40", "9:40", "10:40", "11:40", "12:40", "13:40", "14:40", "15:40", "16:40"},
 		"EndHours":   []string{"9:30", "10:30", "11:30", "12:30", "13:30", "14:30", "15:30", "16:30", "17:30"},
+		"Days":       []string{"Mon", "Tue", "Wed", "Thu", "Fri"},
+		
+		// X-Coordinate: Maps "Mon" to column 2, "Tue" to column 3...
+		"GetCol": func(day string) int {
+			cols := map[string]int{"Mon": 2, "Tue": 3, "Wed": 4, "Thu": 5, "Fri": 6}
+			return cols[day]
+		},
+		
+		// Y-Coordinate: Row 1 is headers. 8:40 is Row 2 (8-6=2). 9:40 is Row 3 (9-6=3).
+		"GetRow": func(hour string) int {
+			h, _ := strconv.Atoi(strings.Split(hour, ":")[0])
+			return h - 6 
+		},
+		
+		// Height: If class is 9:40 to 12:30, it spans 3 rows (12 - 9 = 3).
+		"GetSpan": func(start, end string) int {
+			s, _ := strconv.Atoi(strings.Split(start, ":")[0])
+			e, _ := strconv.Atoi(strings.Split(end, ":")[0])
+			return e - s
+		},
 	})
 }
