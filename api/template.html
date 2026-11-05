@@ -90,6 +90,19 @@
     {{if .LoginError}}<p style="color:red; font-size:12px;">{{.LoginError}}</p>{{end}}
   </div>
 
+  <!-- Logout Panel -->
+  {{if .User}}
+  <div class="panel">
+    <div class="input-row" style="text-align: center;">
+      Logged in as: <b>{{.User.Username}}</b>
+    </div>
+    <form method="POST" action="/">
+      <input type="hidden" name="action" value="logout">
+      <button type="submit" style="width: 100%; padding: 5px; background: #ffcccc; cursor: pointer; border: 1px solid red; border-radius: 4px;">Logout</button>
+    </form>
+  </div>
+  {{end}}
+
   <!-- Add Class Panel -->
   {{if .User}}
   <div class="panel">

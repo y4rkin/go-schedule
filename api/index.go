@@ -107,6 +107,13 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 				loginError = "DB Error: " + err.Error()
 				currentUser = nil
 			}
+			
+		case "logout":
+
+			http.SetCookie(w, &http.Cookie{Name:   "session_user", Value:  "", Path:   "/", MaxAge: -1,})
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+
+			return
 
 		case "add_class":
 			if currentUser != nil {
