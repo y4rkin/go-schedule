@@ -48,8 +48,10 @@
     <h1>Go, Schedule!</h1>
     <p style="color: #555;"> A simple class scheduling tool for METU students, powered by <span style="color: #00ADD8; font-weight: bold;">Go</span>.</p>
 
-    {{if not .User}}
-    <p style="color: #555;"> Log in or register on the right to start building your program. </p>
+    {{if .User}}
+    <p style=" color: #777; font-style: italic;">Use the form on the right to add classes to your schedule.</p>
+    {{else}}
+    <p style=" color: #777; font-style: italic;">Log in or register on the right to start building your program.</p>
     {{end}}
 
     <p style="color: #555"> Developed by <b>Berdar Yarkın Yücesoy</b></p>
