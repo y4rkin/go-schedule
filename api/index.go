@@ -42,7 +42,7 @@ var (
 	clientOnce  sync.Once
 )
 
-extractHour := func(timeStr string) int {
+func extractHour(timeStr string) int {
 		i := strings.IndexByte(timeStr, ':')
 		h, _ := strconv.Atoi(timeStr[:i])
 		return h
