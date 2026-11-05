@@ -131,7 +131,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	// 3. Render HTML
+	// render html
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	
 	tmpl.Execute(w, map[string]interface{}{
