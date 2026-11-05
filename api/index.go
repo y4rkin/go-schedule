@@ -61,7 +61,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	// 1. Read logged-in state from a secure session cookie
+	// check if user is logged in by checking the cookie
 	var currentUser *User
 	var loginError string
 
@@ -69,7 +69,7 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 		_ = col.FindOne(ctx, bson.M{"_id": cookie.Value}).Decode(&currentUser)
 	}
 
-	// 2. Handle Form Submissions (POST)
+	// handle form submissions (POST requests)
 	if r.Method == http.MethodPost {
 		action := r.FormValue("action")
 
@@ -107,16 +107,17 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 				loginError = "DB Error: " + err.Error()
 				currentUser = nil
 			}
-			
+
 		case "logout":
 
-			http.SetCookie(w, &http.Cookie{Name:   "session_user", Value:  "", Path:   "/", MaxAge: -1,})
+			http.SetCookie(w, &http.Cookie{Name:   "session_user", Value:  "", Path:   "/", MaxAge: -1,}) 
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 
 			return
 
 		case "add_class":
 			if currentUser != nil {
+				// check time range before adding the course
 				from := r.FormValue("from")
 				to := r.FormValue("to")
 
@@ -144,12 +145,13 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 				courseID := r.FormValue("course_id")
 				col.UpdateOne(ctx, bson.M{"_id": currentUser.Username}, bson.M{"$pull": bson.M{"schedule": bson.M{"id": courseID}}})
 				http.Redirect(w, r, "/", http.StatusSeeOther)
+				
 				return
 			}
 		}
 	}
 
-	// 3. Render HTML
+	// render HTML template
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	
 	tmpl.Execute(w, map[string]interface{}{
