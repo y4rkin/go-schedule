@@ -7,7 +7,6 @@
   body { font-family: sans-serif; display: flex; gap: 20px; padding: 20px; }
   .sidebar { display: flex; flex-direction: column; gap: 20px; width: 200px; }
   .panel { border: 2px solid black; border-radius: 15px; padding: 15px; background: white; }
-  .delete-btn { color: red; border: none; background: white; cursor: pointer; font-size: 10px; position: absolute; top: 2px; right: 2px; }
   .input-row { margin-bottom: 10px; font-size: 14px; }
   .input-row input, .input-row select { width: 100%; box-sizing: border-box; }
   .schedule-grid { 
@@ -70,8 +69,8 @@
         <form method="POST" action="/" style="display:inline; margin:0;">
           <input type="hidden" name="action" value="remove_class">
           <input type="hidden" name="course_id" value="{{$course.ID}}">
-          <button type="submit" class="delete-btn" title="Remove class">
-            <span class="material-icons" style="font-size: 18px;">delete</span>
+          <button type="submit" title="Remove class" style="position: absolute; top: 2px; right: 2px; background: transparent; border: 1px solid white; color: #dc3545; cursor: pointer; padding: 2px; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+            <span class="material-icons" style="font-size: 14px;">delete</span>
           </button>
         </form>
       </div>
