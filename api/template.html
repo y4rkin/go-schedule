@@ -72,7 +72,14 @@
   <!-- Add Class Panel -->
   {{if .User}}
   <div class="panel">
-    <form method="POST" action="/">
+    <form method="POST" action="/" onsubmit="
+      let startHour = parseInt(this.from.value.split(':')[0]);
+      let endHour = parseInt(this.to.value.split(':')[0]);
+      if (endHour <= startHour) {
+          alert('Error: The class end time must be later than the start time.');
+          return false;
+      }
+    ">
       <input type="hidden" name="action" value="add_class">
 
       <div class="input-row">Name: <input type="text" name="name" placeholder="CENG495" required></div>
