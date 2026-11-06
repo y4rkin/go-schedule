@@ -6,8 +6,6 @@ import (
 	"html/template"
 	"net/http"
 	"os"
-	"strconv"
-	"strings"
 	"sync"
 	"time"
 
@@ -28,7 +26,7 @@ type Course struct {
 }
 
 type User struct {
-	Username string   `bson:"_id"` // uses username as MongoDB _id because it's unique and not null (so primary key)
+	Username string  `bson:"_id"` // uses username as MongoDB _id because it's unique and not null (so primary key)
 	PasswordHash string  `bson:"password_hash"`
 	Schedule []Course `bson:"schedule"` // embedded courses array (so that we don't need another collection for courses)
 }
@@ -42,10 +40,14 @@ var (
 	clientOnce  sync.Once
 )
 
+// I use the fact that the time is like H:MM for 8 and 9, and HH:MM for 10-17
 func extractHour(timeStr string) int {
-		i := strings.IndexByte(timeStr, ':')
-		h, _ := strconv.Atoi(timeStr[:i])
-		return h
+		if len(timeStr) == 4 { // H:MM
+			return int(timeStr[0] - '0')
+		} else if len(timeStr) == 5 { // HH:MM
+			return int((timeStr[0] - '0')*10 + (timeStr[1] - '0'))
+		}
+		return 0
 }
 
 func getCollection() *mongo.Collection {
