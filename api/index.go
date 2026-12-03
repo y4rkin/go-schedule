@@ -52,9 +52,9 @@ func extractHour(timeStr string) int {
 
 func getCollection() *mongo.Collection {
 	clientOnce.Do(func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second) // I chose 10 seconds time out here
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
-		uri := os.Getenv("MONGODB_URI") // I set it in Vercel (as environment variable)
+		uri := os.Getenv("MONGODB_URI") // I set it as an environment variable
 		client, err := mongo.Connect(ctx, options.Client().ApplyURI(uri))
 		if err != nil {
 			panic(err)
@@ -108,7 +108,6 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 					http.Redirect(w, r, "/", http.StatusSeeOther)
 					return
 				}
-				// Password incorrect
 				loginError = "Incorrect password"
 				currentUser = nil
 			} else {
