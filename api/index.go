@@ -40,7 +40,7 @@ var (
 	clientOnce  sync.Once
 )
 
-// I use the fact that the time is like H:MM for 8 and 9, and HH:MM for 10-17
+// The time format is H:MM for single-digit hours and HH:MM for double-digit hours.
 func extractHour(timeStr string) int {
 		if len(timeStr) == 4 { // H:MM
 			return int(timeStr[0] - '0')
