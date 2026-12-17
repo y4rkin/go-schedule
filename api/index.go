@@ -65,7 +65,7 @@ const (
 	maxSessions    = 5                 // active sessions kept per user (oldest are dropped)
 	maxUsernameLen = 32                // characters
 	maxPasswordLen = 72                // bytes
-	maxNameLen     = 32                // characters
+	maxCrsNameLen  = 32                // characters
 	maxCourses     = 45                // 5 days × 9 slots, classes never overlap
 	maxBodyBytes   = 1 << 16
 )
@@ -306,8 +306,8 @@ func addClass(ctx context.Context, col *mongo.Collection, username string, r *ht
 	switch {
 	case name == "":
 		return "Class name is required.", nil
-	case utf8.RuneCountInString(name) > maxNameLen:
-		return fmt.Sprintf("Class name must be at most %d characters.", maxNameLen), nil
+	case utf8.RuneCountInString(name) > maxCrsNameLen:
+		return fmt.Sprintf("Class name must be at most %d characters.", maxCrsNameLen), nil
 	case !slices.Contains(days, day),
 		!slices.Contains(startHours, from),
 		!slices.Contains(endHours, to),
