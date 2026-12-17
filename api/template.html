@@ -63,14 +63,14 @@
   <div class="grid-cell header-cell" style="grid-column: 1; grid-row: 1;"></div>
 
   {{range $day := .Days}}
-    <div class="grid-cell header-cell" style="grid-column: {{call $.GetCol $day}}; grid-row: 1;">{{$day}}</div>
+    <div class="grid-cell header-cell" style="grid-column: {{col $day}}; grid-row: 1;">{{$day}}</div>
   {{end}}
 
   {{range $hour := .StartHours}}
-    <div class="grid-cell header-cell" style="grid-column: 1; grid-row: {{call $.GetRow $hour}};">{{$hour}}</div>
+    <div class="grid-cell header-cell" style="grid-column: 1; grid-row: {{row $hour}};">{{$hour}}</div>
     
     {{range $day := $.Days}}
-      <div class="grid-cell" style="grid-column: {{call $.GetCol $day}}; grid-row: {{call $.GetRow $hour}};"></div>
+      <div class="grid-cell" style="grid-column: {{col $day}}; grid-row: {{row $hour}};"></div>
     {{end}}
   {{end}}
   <!-- courses -->
@@ -78,8 +78,8 @@
     {{range $course := .User.Schedule}}
       <div class="course-box" style="
         background-color: {{$course.Color}};
-        grid-column: {{call $.GetCol $course.Day}}; 
-        grid-row: {{call $.GetRow $course.StartHour}} / span {{call $.GetSpan $course.StartHour $course.EndHour}};
+        grid-column: {{col $course.Day}}; 
+        grid-row: {{row $course.StartHour}} / span {{span $course.StartHour $course.EndHour}};
       ">
         {{$course.Name}}
         <form method="POST" action="/" style="display:inline; margin:0;">
@@ -101,8 +101,8 @@
   <div class="panel">
     <form method="POST" action="/">
       <input type="hidden" name="action" value="login_register">
-      <div class="input-row">Username:<br><input type="text" name="username" required></div>
-      <div class="input-row">Password:<br><input type="password" name="password" required></div>
+      <div class="input-row">Username:<br><input type="text" name="username" maxlength="32" required></div>
+      <div class="input-row">Password:<br><input type="password" name="password" maxlength="72" required></div>
       <button type="submit" style="width: 100%; padding: 5px; cursor: pointer; border-radius: 4px; {{if .User}}background: #d4edda; border: 1px solid green;{{else}}background: #f8f9fa; border: 1px solid #c70000;{{end}}">
         {{if .User}}Logged in{{else}}Login / Register{{end}}
       </button>
@@ -123,15 +123,13 @@
     ">
       <input type="hidden" name="action" value="add_class">
 
-      <div class="input-row">Name: <input type="text" name="name" placeholder="CENG495" required></div>
+      <div class="input-row">Name: <input type="text" name="name" placeholder="CENG495" maxlength="32" required></div>
 
       <div class="input-row">Day:
         <select name="day">
-          <option value="Mon">Mon</option>
-          <option value="Tue">Tue</option>
-          <option value="Wed">Wed</option>
-          <option value="Thu">Thu</option>
-          <option value="Fri">Fri</option>
+          {{range .Days}}
+          <option value="{{.}}">{{.}}</option>
+          {{end}}
         </select>
       </div>
 
@@ -153,25 +151,13 @@
 
       <div class="input-row">Color:
         <select name="color" required>
-          <option value="#62C5EA" style="background: #62C5EA;">Blue</option>
-          <option value="#E173D6" style="background: #E173D6;">Magenta</option>
-          <option value="#83CE7C" style="background: #83CE7C;">Green</option>
-          <option value="#FDA556" style="background: #FDA556;">Orange</option>
-          <option value="#FDE033" style="background: #FDE033;">Yellow</option>
-          <option value="#A892E5" style="background: #A892E5;">Lavender</option>
-          <option value="#A0A4A8" style="background: #A0A4A8;">Grey</option>
-          <option value="#FFC0CB" style="background: #ff7c92;">Pink</option>
-          <option value="#55E3C3" style="background: #55E3C3;">Turquoise</option>
-          <option value="#F1CC5A" style="background: #F1CC5A;">Gold</option>
-          <option value="#BCE3EC" style="background: #BCE3EC;">Pale Blue</option>
-          <option value="#EBE189" style="background: #EBE189;">Pale Yellow</option>
-          <option value="#B7E3B9" style="background: #B7E3B9;">Pale Green</option>
-          <option value="#FDCF9A" style="background: #FDCF9A;">Pale Orange</option>
-          <option value="#A7E9E0" style="background: #A7E9E0;">Pale Cyan</option> 
-          <option value="#D2D7D9" style="background: #D2D7D9;">Light Grey</option>
+          {{range .Colors}}
+          <option value="{{.Hex}}" style="background: {{.Hex}};">{{.Name}}</option>
+          {{end}}
         </select>
       </div>
       
+      {{if .ClassError}}<p style="color:red; font-size:12px;">{{.ClassError}}</p>{{end}}
       <button type="submit" style="width: 100%; padding: 5px; background: rgb(255, 238, 181); cursor: pointer; border: 1px solid rgb(131, 118, 0); border-radius: 4px;">Add Class</button>
     </form>
   </div>
