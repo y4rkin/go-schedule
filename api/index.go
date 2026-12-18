@@ -15,7 +15,6 @@ import (
 	"net/http"
 	"os"
 	"slices"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -66,7 +65,6 @@ const (
 	maxUsernameLen = 32                // characters
 	maxPasswordLen = 72                // bytes
 	maxCrsNameLen  = 32                // characters
-	maxCourses     = 45                // 5 days × 9 slots, classes never overlap
 	maxBodyBytes   = 1 << 16
 )
 
@@ -92,9 +90,6 @@ var (
 		{"Pale Cyan", "#A7E9E0"},
 		{"Light Grey", "#D2D7D9"},
 	}
-
-	// scheduleFullKey matches a schedule that already holds maxCourses classes.
-	scheduleFullKey = "schedule." + strconv.Itoa(maxCourses-1)
 )
 
 //go:embed template.html
@@ -303,22 +298,34 @@ func addClass(ctx context.Context, col *mongo.Collection, username string, r *ht
 	to := r.FormValue("to")
 	color := r.FormValue("color")
 
+	// slot i starts at hour 8+i and slot j ends at hour 9+j
+	i := slices.Index(startHours, from)
+	j := slices.Index(endHours, to)
+
 	switch {
 	case name == "":
 		return "Class name is required.", nil
 	case utf8.RuneCountInString(name) > maxCrsNameLen:
 		return fmt.Sprintf("Class name must be at most %d characters.", maxCrsNameLen), nil
 	case !slices.Contains(days, day),
-		!slices.Contains(startHours, from),
-		!slices.Contains(endHours, to),
+		i < 0,
+		j < 0,
 		!slices.ContainsFunc(colors, func(c colorOption) bool { return c.Hex == color }):
 		return "Invalid class details.", nil
-	case extractHour(to) <= extractHour(from):
+	case j < i:
 		return "The class end time must be later than the start time.", nil
 	}
 
+	// Push only if no class on the same day overlaps the new one.
 	res, err := col.UpdateOne(ctx,
-		bson.M{"_id": username, scheduleFullKey: bson.M{"$exists": false}},
+		bson.M{
+			"_id": username,
+			"schedule": bson.M{"$not": bson.M{"$elemMatch": bson.M{
+				"day":        day,
+				"start_hour": bson.M{"$in": startHours[:j+1]}, // starts before the new class ends
+				"end_hour":   bson.M{"$in": endHours[i:]},     // ends after the new class starts
+			}}},
+		},
 		bson.M{"$push": bson.M{"schedule": Course{
 			ID:        rand.Text(),
 			Name:      name,
@@ -331,7 +338,7 @@ func addClass(ctx context.Context, col *mongo.Collection, username string, r *ht
 		return "", err
 	}
 	if res.MatchedCount == 0 {
-		return "Your schedule is full.", nil
+		return "This class overlaps another class on that day.", nil
 	}
 	return "", nil
 }
