@@ -114,11 +114,11 @@
   {{if .User}}
   <div class="panel">
     <form method="POST" action="/" onsubmit="
-      let startHour = parseInt(this.from.value.split(':')[0]);
-      let endHour = parseInt(this.to.value.split(':')[0]);
-      if (endHour <= startHour) {
-          alert('Error: The class end time must be later than the start time.');
-          return false;
+      if (this.to.selectedIndex < this.from.selectedIndex) {
+        let error = this.querySelector('.class-error');
+        error.textContent = 'The class end time must be later than the start time.';
+        error.hidden = false;
+        return false;
       }
     ">
       <input type="hidden" name="action" value="add_class">
@@ -157,7 +157,7 @@
         </select>
       </div>
       
-      {{if .ClassError}}<p style="color:red; font-size:12px;">{{.ClassError}}</p>{{end}}
+      <p class="class-error" style="color:red; font-size:12px;" {{if not .ClassError}}hidden{{end}}>{{.ClassError}}</p>
       <button type="submit" style="width: 100%; padding: 5px; background: rgb(255, 238, 181); cursor: pointer; border: 1px solid rgb(131, 118, 0); border-radius: 4px;">Add Class</button>
     </form>
   </div>
