@@ -338,7 +338,7 @@ func addClass(ctx context.Context, col *mongo.Collection, username string, r *ht
 		return "", err
 	}
 	if res.MatchedCount == 0 {
-		return "This time slot conflicts with another class on your schedule.", nil		
+		return "This time slot conflicts with another class on your schedule.", nil
 	}
 	return "", nil
 }
