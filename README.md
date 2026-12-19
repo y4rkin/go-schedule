@@ -4,7 +4,9 @@ A minimal, high-performance weekly class scheduler for students, with a backend 
 
 **https://go-schedule-six.vercel.app**
 
-Register, add color-coded classes to a Monday–Friday grid, and remove them when plans change. Time conflicts are rejected.
+Register, build your Monday–Friday schedule, and remove classes when plans change. Time conflicts are rejected automatically.
+
+![Weekly class schedule](docs/screenshot.png)
 
 ## Performance
 
