@@ -1,10 +1,10 @@
 # Go, Schedule!
 
-A minimal, high-performance weekly class scheduler for students, with a backend written entirely in Go and data stored in MongoDB Atlas.
+A minimal, high-performance, serverless class scheduler for students, with a backend written entirely in Go and data stored in MongoDB Atlas.
 
 **https://go-schedule-six.vercel.app**
 
-Register, build your Monday–Friday schedule, and remove classes when plans change. Time conflicts are rejected automatically.
+Register, build your Monday–Friday schedule, and remove classes when plans change.
 
 ![Weekly class schedule](docs/screenshot.png)
 
@@ -23,8 +23,9 @@ Server times and memory come from Vercel's request logs. Network latency is not 
 
 A single serverless function on Vercel handles every request and renders the page with `html/template`. There is no web framework, frontend framework or build step.
 
+- **Stateless by design.** Sessions and schedules live in MongoDB, so any instance can serve any request and Vercel can add or remove instances with traffic.
 - **One document per user.** Classes are embedded in the user document, so loading a schedule takes a single lookup with no joins.
-- **Atomic conflict check.** The overlap check is part of the update that adds the class, so concurrent requests can't create a conflict.
+- **Atomic conflict check.** Classes that overlap are rejected in the same update that would add them, so concurrent requests can't create a conflict.
 - **Connection reuse.** Warm invocations share one MongoDB client and its connection pool.
 - **Embedded template.** The HTML is compiled into the binary and parsed once at startup.
 - **Secure sessions.** Passwords are hashed with bcrypt, and only hashes of the random session tokens are stored.
